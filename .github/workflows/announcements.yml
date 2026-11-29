@@ -1,9 +1,6 @@
 name: Announcements
 
 on:
-  schedule:
-    - cron: "0,30 8-20 * * 1-5"
-      timezone: Europe/Athens
   workflow_dispatch:
 
 permissions:
