@@ -26,7 +26,7 @@ to match the RSS feed structure of the target website.
 
 The workflow is triggered via `workflow_dispatch` rather than GitHub's native `schedule` event (which can suffer from
 queue delays or dropped runs). Periodic execution is handled externally using [cron-job.org](https://cron-job.org),
-which sends a `POST` request to the GitHub Actions workflow dispatch API every 1h minutes, Monday through Friday, from
+which sends a `POST` request to the GitHub Actions workflow dispatch API every hour, Monday through Friday, from
 08:00 to 20:00 (`Europe/Athens`). On each run, the bot checks only the latest five feed entries.
 
 ### Setup
@@ -35,16 +35,12 @@ which sends a `POST` request to the GitHub Actions workflow dispatch API every 1
     - `ANNOUNCEMENTS_WEBHOOK_URL`: Discord webhook for announcements.
     - `ERRORS_WEBHOOK_URL`: Discord webhook for error notifications.
     - `RSS_URL`: eClass RSS feed URL.
-2. Copy the existing `last_announcement_id.txt` value into `state/last_announcement_id.txt` in this branch. If there is
-   no existing checkpoint, `-1` sends up to the latest five announcements.
-3. Under **Settings > Actions > General > Workflow permissions**, allow read and write permissions. The default branch
+2. Under **Settings > Actions > General > Workflow permissions**, allow read and write permissions. The default branch
    must also allow the workflow's `GITHUB_TOKEN` to push checkpoint commits; branch protection or rulesets may block
    this.
-4. Stop the existing bot to avoid duplicate posts. Commit and push these changes, then merge the branch into the default
-   branch.
-5. Open **Actions > Announcements > Run workflow**, select the default branch, and run it. Check the run's logs and
-   Discord. If there are no new announcements, no Discord message is expected.
-6. Create a fine-grained personal access token with **Actions (Read and write)** permission for this repository, and
+3. Test that it is configured correctly: Open **Actions > Announcements > Run workflow**, select the default branch, and
+   run it. Check the run's logs and Discord. If there are no new announcements, no Discord message is expected.
+4. Create a fine-grained personal access token with **Actions (Read and write)** permission for this repository, and
    configure a scheduled job on [cron-job.org](https://cron-job.org) to send a `POST` request to
    `https://api.github.com/repos/<owner>/<repo>/actions/workflows/announcements.yml/dispatches` with
    `{"ref": "<default_branch>"}`.
