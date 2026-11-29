@@ -24,8 +24,10 @@ to match the RSS feed structure of the target website.
 
 ## GitHub Actions
 
-The workflow checks every hour, Monday through Friday, from 08:00 to 20:00 inclusive in `Europe/Athens`. GitHub handles
-daylight saving time. Scheduled runs can be delayed or dropped, and the bot checks only the latest five feed entries.
+The workflow is triggered via `workflow_dispatch` rather than GitHub's native `schedule` event (which can suffer from
+queue delays or dropped runs). Periodic execution is handled externally using [cron-job.org](https://cron-job.org),
+which sends a `POST` request to the GitHub Actions workflow dispatch API every 1h minutes, Monday through Friday, from
+08:00 to 20:00 (`Europe/Athens`). On each run, the bot checks only the latest five feed entries.
 
 ### Setup
 
@@ -39,9 +41,13 @@ daylight saving time. Scheduled runs can be delayed or dropped, and the bot chec
    must also allow the workflow's `GITHUB_TOKEN` to push checkpoint commits; branch protection or rulesets may block
    this.
 4. Stop the existing bot to avoid duplicate posts. Commit and push these changes, then merge the branch into the default
-   branch. Scheduled workflows run only from the default branch.
+   branch.
 5. Open **Actions > Announcements > Run workflow**, select the default branch, and run it. Check the run's logs and
    Discord. If there are no new announcements, no Discord message is expected.
+6. Create a fine-grained personal access token with **Actions (Read and write)** permission for this repository, and
+   configure a scheduled job on [cron-job.org](https://cron-job.org) to send a `POST` request to
+   `https://api.github.com/repos/<owner>/<repo>/actions/workflows/announcements.yml/dispatches` with
+   `{"ref": "<default_branch>"}`.
 
 The workflow commits `state/last_announcement_id.txt` to the default branch after messages are sent. A failed checkpoint
 push or an interrupted run can cause duplicates; check failed runs under **Actions**. If a webhook fails, successfully
