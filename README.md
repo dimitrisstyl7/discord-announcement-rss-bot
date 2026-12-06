@@ -27,7 +27,7 @@ to match the RSS feed structure of the target website.
 The workflow is triggered via `workflow_dispatch` rather than GitHub's native `schedule` event (which can suffer from
 queue delays or dropped runs). Periodic execution is handled externally using [cron-job.org](https://cron-job.org),
 which sends a `POST` request to the GitHub Actions workflow dispatch API every hour, Monday through Friday, from
-08:00 to 20:00 (`Europe/Athens`). On each run, the bot checks only the latest five feed entries.
+10:00 to 20:00 (`Europe/Athens`). On each run, the bot checks only the latest five feed entries.
 
 ### Setup
 
